@@ -19,7 +19,10 @@ public class CustomerServiceApplication {
     @Bean
     CommandLineRunner commandLineRunner(CustomerService customerService) {
         return args -> {
-          List<String>  names= List.of("moahmed","imane","yassine");
+          // EbankService seeds accounts for customer IDs 1 through 10.
+          List<String>  names= List.of(
+                  "moahmed", "imane", "yassine", "customer4", "customer5",
+                  "customer6", "customer7", "customer8", "customer9", "customer10");
           names.forEach(name->{
               customerService.saveCustomer(Customer.builder()
                               .name(name).email(name+"@gmail.com")

@@ -1,4 +1,4 @@
-package net.yassine.ebankservice;
+﻿package net.yassine.ebankservice;
 
 import net.yassine.ebankservice.entities.BankAccount;
 import net.yassine.ebankservice.repository.BankAccountRepository;
@@ -23,7 +23,6 @@ public class EbankServiceApplication {
                             .balance(1000 + Math.random() * 6000)
                             .customerId(i)
                             .build());
-
                 }
 
             }
