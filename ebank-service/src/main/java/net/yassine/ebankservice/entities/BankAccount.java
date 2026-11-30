@@ -12,7 +12,7 @@ import net.yassine.ebankservice.model.Customer;
 
 public class BankAccount {
     @Id
-    private String id;
+    private String id ;
     private double balance;
     private Date createdat;
     private String type;
