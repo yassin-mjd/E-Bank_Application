@@ -4,6 +4,8 @@ import net.yassine.ebankservice.entities.BankAccount;
 import net.yassine.ebankservice.feign.CustomerRestClient;
 import net.yassine.ebankservice.model.Customer;
 import net.yassine.ebankservice.repository.BankAccountRepository;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
@@ -21,20 +23,21 @@ public class EbankService {
         this.accountRepository = accountRepository;
         this.customerRestClient = customerRestClient;
     }
+    @McpTool(description = "getacc")
     public List<BankAccount> getAllBankAccounts() {
 
         return accountRepository.findAll();
     }
-    public BankAccount getBankAccount(String id) {
+    @McpTool(description = "Get a bank account id")
+    public BankAccount getBankAccount(@McpToolParam(description = "the banckacc id") String id) {
         BankAccount bankAccount=accountRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found: " + id));
         bankAccount.setCustomer(
                 customerRestClient.getCustomerById(bankAccount.getCustomerId()));
         return bankAccount;
     }
-
-
-    public BankAccount save(BankAccount bankAccount) {
+    @McpTool(description = "save a new bankacc")
+    public BankAccount save(@McpToolParam(description = "the bank acc to save(balance,type,customerId)") BankAccount bankAccount) {
         try {
             Customer customer = customerRestClient.getCustomerById(bankAccount.getCustomerId());
             bankAccount.setId(UUID.randomUUID().toString());
