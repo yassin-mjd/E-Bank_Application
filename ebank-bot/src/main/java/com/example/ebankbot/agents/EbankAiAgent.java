@@ -30,7 +30,7 @@ public class EbankAiAgent {
                 .defaultTools(tools)
                 .build();
     }
-    public String chat(Prompt prompt, String sessionId) {
+    public static String chat(Prompt prompt, String sessionId) {
         return chatClient.prompt(prompt)
                 .advisors(SessionAdvisors.session(sessionId))
                 .call()
