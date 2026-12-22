@@ -3,15 +3,6 @@
     gateway:
       server:
         webflux:
-          globalcors:
-            cors-configurations:
-              '[/**]':
-                allowed-origins:
-                  -  "*"
-                allowed-methods:
-                  -  "*"
-                allowed-headers:
-                  -  "*"
           routes:
             - id: r1
               uri: http://localhost:8081
@@ -21,3 +12,16 @@
               uri: http://localhost:8057
               predicates:
                 - Path=/accounts/**
+            - id: r3
+              uri: http://localhost:8058
+              predicates:
+                - Path=/chat/**
+            - id: r4
+              uri: http://localhost:8082
+              predicates:
+                - Path=/credits/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/ebank
