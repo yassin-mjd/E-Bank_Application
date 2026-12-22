@@ -1,0 +1,57 @@
+<main class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h3 mb-1">Credits</h1>
+      <p class="text-muted mb-0">Credit applications from the credit service.</p>
+    </div>
+  </div>
+
+  @if (loadingService.isLoading()) {
+    <div class="d-flex align-items-center gap-2 text-muted mb-3" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      <span>Loading credits…</span>
+    </div>
+  }
+
+  @if (creditState$ | async; as state) {
+    @if (state.status === 'error') {
+      <div class="alert alert-danger" role="alert">{{ state.message }}</div>
+    } @else if (state.credits.length === 0) {
+      <div class="alert alert-info" role="status">No credit applications found.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Credit</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Rate</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Status</th>
+              <th scope="col">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (credit of state.credits; track credit.id) {
+              <tr>
+                <td>#{{ credit.id }}</td>
+                <td>
+                  <div>{{ credit.customer?.name ?? ('Customer ' + credit.customerId) }}</div>
+                  @if (credit.customer?.email) {
+                    <small class="text-muted">{{ credit.customer?.email }}</small>
+                  }
+                </td>
+                <td>{{ credit.amount | currency }}</td>
+                <td>{{ credit.interestRate | number: '1.2-2' }}%</td>
+                <td>{{ credit.durationMonths }} months</td>
+                <td><span class="badge text-bg-secondary">{{ credit.status }}</span></td>
+                <td>{{ credit.createdAt | date: 'mediumDate' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</main>
