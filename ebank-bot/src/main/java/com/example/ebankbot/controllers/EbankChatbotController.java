@@ -19,6 +19,12 @@ public class EbankChatbotController {
 
     public EbankChatbotController(ChatClient.Builder chatClient, ChatMemory chatMemory,ToolCallbackProvider tools) {
         this.chatClient = chatClient
+                .defaultSystem("""
+                        You are a helpful banking assistant. Answer in the user's language.
+                        Use the available MCP tools to answer questions about customers, bank accounts,
+                        and credit applications. When asked to show or list credits, retrieve them with
+                        the credit tools and summarize the returned records without inventing data.
+                        """)
                 .defaultAdvisors(
                         MessageChatMemoryAdvisor.builder(chatMemory).build()
                 )
@@ -29,7 +35,7 @@ public class EbankChatbotController {
 
     @GetMapping(path = "/chat",produces= MediaType.TEXT_PLAIN_VALUE)
     public String chat(
-            @RequestParam String message,
+            @RequestParam(name = "query") String message,
             @RequestParam(defaultValue = "user-1") String conversationId) {
 
         return chatClient.prompt()
@@ -41,6 +47,4 @@ public class EbankChatbotController {
                 .call()
                 .content();
     }
-
-
     }

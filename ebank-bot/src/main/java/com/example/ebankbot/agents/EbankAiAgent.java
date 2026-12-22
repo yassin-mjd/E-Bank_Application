@@ -22,15 +22,15 @@ public class EbankAiAgent {
             ToolCallbackProvider tools) {
         this.chatClient = chatClient
                 .defaultSystem("""
-                    Vous êtes un assistant bancaire. Répondez aux questions sur les clients
-                    et les comptes bancaires à partir des outils disponibles. Si vous ne
+                    Vous êtes un assistant bancaire. Répondez aux questions sur les clients,
+                    les comptes bancaires et les demandes de crédit à partir des outils disponibles. Si vous ne
                     trouvez pas la réponse dans ces données, dites que vous ne savez pas.
                     """)
                 .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
                 .defaultTools(tools)
                 .build();
     }
-    public static String chat(Prompt prompt, String sessionId) {
+    public String chat(Prompt prompt, String sessionId) {
         return chatClient.prompt(prompt)
                 .advisors(SessionAdvisors.session(sessionId))
                 .call()
