@@ -1,5 +1,5 @@
 import {Component, inject} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {MarkdownComponent} from 'ngx-markdown';
@@ -17,11 +17,18 @@ import {LoadingService} from '../services/loading';
   templateUrl: './bot-ui.html',
 })
 export class BotUi {
-  query : any;
-  http = inject(HttpClient)
-  response$! : Observable<any>
-  public loadingService=inject(LoadingService);
-  askAgent(){
-    this.response$=this.http.get('http://localhost:9999/chat?query='+this.query,{responseType:'text'})
+  query = '';
+  private readonly http = inject(HttpClient);
+  response$?: Observable<string>;
+  readonly loadingService = inject(LoadingService);
+
+  askAgent() {
+    const query = this.query.trim();
+    if (!query) return;
+
+    this.response$ = this.http.get('http://localhost:9999/chat', {
+      params: new HttpParams().set('query', query),
+      responseType: 'text',
+    });
   }
 }

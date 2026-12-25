@@ -1,0 +1,6 @@
+.accounts-page { display: grid; gap: 17px; }
+.account-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.account-metric { display: flex; align-items: center; gap: 11px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.account-metric > div { display: grid; gap: 4px; }.account-metric small { color: #8b97a6; font-size: 10px; }.account-metric strong { color: var(--ink); font-size: 18px; font-weight: 650; }.account-metric .metric-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; }
+.account-list-card { padding: 19px 20px 7px; }.record-count { color: #9ba6b3; font-size: 8px; font-weight: 750; letter-spacing: .12em; }.account-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }.account-type { display: inline-flex; align-items: center; gap: 7px; color: #687789; }.account-type i { color: #438968; }.empty-hint { margin-top: 5px; color: #a1abb7; font-size: 9px; }
+@media (max-width: 760px) { .account-metrics { gap: 8px; }.account-metric { align-items: flex-start; flex-direction: column; padding: 12px; }.account-metric strong { font-size: 15px; }.account-list-card { padding: 15px 12px 5px; } }

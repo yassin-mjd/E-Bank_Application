@@ -1,0 +1,43 @@
+<main class="workspace-page dashboard-page">
+  <section class="welcome-row">
+    <div><span class="eyebrow">BANKING OVERVIEW</span><h1>Your workspace<span class="title-dot">.</span></h1><p>Client, account, and lending records in one place.</p></div>
+    <div class="welcome-actions"><a routerLink="/customers" class="button button-primary"><i class="bi bi-person-plus"></i> Add client</a><a routerLink="/credits" class="button button-quiet"><i class="bi bi-plus-lg"></i> New credit</a></div>
+  </section>
+
+  @if (loading()) { <section class="loading-card" role="status"><span class="spinner-border spinner-border-sm"></span> Loading records from the banking services…</section> }
+  @if (error()) { <section class="notice notice-error" role="alert"><i class="bi bi-exclamation-circle"></i><span>{{ error() }}</span><button class="button button-quiet" type="button" (click)="load()">Retry</button></section> }
+
+  @if (!loading() && !error()) {
+    <section class="metric-grid" aria-label="Banking overview metrics">
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-lilac"><i class="bi bi-people"></i></span><span class="metric-label">Clients</span><i class="bi bi-arrow-up-right metric-trend"></i></div><strong>{{ customers().length | number }}</strong><small>Customer records in the service</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-blue"><i class="bi bi-wallet2"></i></span><span class="metric-label">Accounts</span><i class="bi bi-arrow-up-right metric-trend"></i></div><strong>{{ accounts().length | number }}</strong><small>Accounts in the service</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-amber"><i class="bi bi-hourglass-split"></i></span><span class="metric-label">Awaiting review</span><i class="bi bi-arrow-up-right metric-trend"></i></div><strong>{{ pendingCredits() | number }}</strong><small>Credit applications pending</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-green"><i class="bi bi-bank"></i></span><span class="metric-label">Account balance</span><i class="bi bi-arrow-up-right metric-trend"></i></div><strong class="metric-money">{{ totalBalance() | number: '1.0-0' }}</strong><small>Combined balance from account records</small></article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="surface-card portfolio-card">
+        <div class="section-heading"><div><span class="eyebrow">PORTFOLIO</span><h2>Account mix</h2></div><a routerLink="/accounts" class="text-link">View accounts <i class="bi bi-arrow-up-right"></i></a></div>
+        @if (accountTypes().length) {
+          <div class="account-mix-list">@for (item of accountTypes(); track item.name) {<div class="account-mix-row"><div class="mix-label"><span>{{ item.name }}</span><strong>{{ item.count }}</strong></div><div class="mix-track"><span [style.width.%]="item.width"></span></div></div>}</div>
+        } @else { <div class="empty-state"><span class="empty-icon"><i class="bi bi-wallet2"></i></span><strong>No account records yet</strong><p>Create an account for a customer to see the portfolio here.</p><a routerLink="/accounts" class="button button-primary">Create account</a></div> }
+      </article>
+
+      <article class="surface-card credit-overview-card">
+        <div class="section-heading"><div><span class="eyebrow">CREDIT</span><h2>Applications overview</h2></div><a routerLink="/credits" class="text-link">Open credits <i class="bi bi-arrow-up-right"></i></a></div>
+        @if (credits().length) {
+          <div class="credit-overview-total"><div><small>Total applications</small><strong>{{ credits().length }}</strong></div><div class="credit-donut" [style.background]="creditRing()"><span>{{ approvedCredits() }}</span></div></div>
+          <div class="credit-status-list"><div><span><i class="dot dot-amber"></i>Pending</span><strong>{{ pendingCredits() }}</strong></div><div><span><i class="dot dot-green"></i>Approved</span><strong>{{ approvedCredits() }}</strong></div><div><span><i class="dot dot-rose"></i>Rejected</span><strong>{{ credits().length - pendingCredits() - approvedCredits() }}</strong></div></div>
+          <a routerLink="/credits" class="button button-quiet full-button">Review applications <i class="bi bi-arrow-right"></i></a>
+        } @else { <div class="empty-state"><span class="empty-icon"><i class="bi bi-file-earmark-text"></i></span><strong>No credit applications yet</strong><p>Applications will appear here after they are submitted.</p><a routerLink="/credits" class="button button-primary">Create application</a></div> }
+      </article>
+    </section>
+
+    <section class="surface-card recent-card">
+      <div class="section-heading"><div><span class="eyebrow">RECENT ACTIVITY</span><h2>Latest credit applications</h2></div><a routerLink="/credits" class="text-link">All applications <i class="bi bi-arrow-up-right"></i></a></div>
+      @if (recentCredits().length) {
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Application</th><th>Customer</th><th>Amount</th><th>Term</th><th>Submitted</th><th>Status</th></tr></thead><tbody>@for (credit of recentCredits(); track credit.id) {<tr><td><strong>#{{ credit.id }}</strong></td><td><div class="table-person"><span class="person-avatar">{{ (credit.customer?.name ?? ('Client ' + credit.customerId)).slice(0, 1).toUpperCase() }}</span><span>{{ credit.customer?.name ?? ('Client ' + credit.customerId) }}<small>{{ credit.customer?.email ?? 'Customer details unavailable' }}</small></span></div></td><td class="number-cell">{{ credit.amount | number: '1.2-2' }}</td><td>{{ credit.durationMonths }} months</td><td>{{ credit.createdAt | date: 'mediumDate' }}</td><td><span class="status-pill" [class]="'status-pill status-' + credit.status.toLowerCase()">{{ credit.status }}</span></td></tr>}</tbody></table></div>
+      } @else { <div class="empty-state empty-inline"><strong>No recent applications</strong><p>Credit records returned by the service will appear in this list.</p></div> }
+    </section>
+  }
+</main>

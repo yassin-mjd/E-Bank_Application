@@ -8,6 +8,6 @@ export class LoadingService{
 
   public isLoading = this.loading.asReadonly();
   public setLoading(value:boolean){
-    this.loading.set(true);
+    this.loading.set(value);
   }
 }

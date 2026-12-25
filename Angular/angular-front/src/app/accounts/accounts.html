@@ -1,57 +1,13 @@
-<div>
-  @if (loadService.isLoading()){
-    <div class="spinner-border" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-  }
-  @if (accounts$|async; as state){
-    @if(state.status==RequestStatus.ERROR){
-      <div class="text-danger">
-        {{state.errorMessage}}
-        </div>
-    } @else if (state.status==RequestStatus.SUCCES){
-      <table class="table">
-        <tr>
-          <th>id</th>
-          <th>Balance</th>
-          <th>Date</th>
-          <th>Type</th>
-          <th>Customer</th>
-        </tr>
-        <tbody>
-          @for (acc of state.accounts;track acc) {
-            <tr>
-              <td>{{acc.id}}</td>
-              <td>{{acc.balance}}</td>
-              <td>{{acc.createdAt}}</td>
-              <td>{{acc.type}}</td>
-              <td>{{acc.customerId}}</td>
-
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  <table class="table">
-    <tr>
-      <th>id</th>
-      <th>Balance</th>
-      <th>Date</th>
-      <th>Type</th>
-      <th>Customer</th>
-    </tr>
-    <tbody>
-      @for (acc of state.accounts;track acc) {
-        <tr>
-          <td>{{acc.id}}</td>
-          <td>{{acc.balance}}</td>
-          <td>{{acc.createdAt}}</td>
-          <td>{{acc.type}}</td>
-          <td>{{acc.customerId}}</td>
-
-        </tr>
-      }
-    </tbody>
-  </table>
-  }
-</div>
+<main class="workspace-page accounts-page">
+  <section class="page-title-row"><div><span class="eyebrow">DEPOSIT PORTFOLIO</span><h1>Accounts</h1><p>Review account balances and open new accounts for existing clients.</p></div><div class="page-actions"><button class="button button-primary" type="button" [disabled]="!customers().length" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Open account</button></div></section>
+  @if (notice()) { <div class="notice notice-success" role="status"><i class="bi bi-check-circle"></i><span>{{ notice() }}</span><button class="dialog-close" type="button" aria-label="Dismiss" (click)="notice.set('')"><i class="bi bi-x"></i></button></div> }
+  @if (error() && !dialogOpen()) { <div class="notice notice-error" role="alert"><i class="bi bi-exclamation-circle"></i><span>{{ error() }}</span><button class="button button-quiet" type="button" (click)="load()">Retry</button></div> }
+  <section class="account-metrics"><article class="account-metric"><span class="metric-icon icon-blue"><i class="bi bi-wallet2"></i></span><div><small>Accounts</small><strong>{{ accounts().length }}</strong></div></article><article class="account-metric"><span class="metric-icon icon-green"><i class="bi bi-graph-up-arrow"></i></span><div><small>Combined balance</small><strong>{{ totalBalance() | number: '1.2-2' }}</strong></div></article><article class="account-metric"><span class="metric-icon icon-lilac"><i class="bi bi-person-lines-fill"></i></span><div><small>Clients with accounts</small><strong>{{ accountCustomerCount() }}</strong></div></article></section>
+  <section class="surface-card account-list-card"><div class="section-heading"><div><h2>All accounts</h2><p>Records returned by Ebank-Service.</p></div><span class="record-count">{{ filtered().length }} RECORDS</span></div><div class="toolbar"><label class="search-box"><i class="bi bi-search"></i><input aria-label="Search accounts" placeholder="Search account, client or account ID" [ngModel]="query()" (ngModelChange)="query.set($event)"></label><select class="filter-select" aria-label="Filter account type" [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)"><option value="ALL">All account types</option><option value="CURRENT-ACCOUNT">Current account</option><option value="SAVING-ACCOUNT">Savings account</option></select></div>
+    @if (loading()) { <div class="loading-card"><span class="spinner-border spinner-border-sm"></span> Loading account records…</div> }
+    @else if (!accounts().length) { <div class="empty-state"><span class="empty-icon"><i class="bi bi-wallet2"></i></span><strong>No accounts yet</strong><p>Open the first account for an existing client.</p><button class="button button-primary" type="button" [disabled]="!customers().length" (click)="openCreate()">Open account</button>@if (!customers().length) { <small class="empty-hint">Add a client before opening an account.</small> }</div> }
+    @else if (!filtered().length) { <div class="empty-state"><span class="empty-icon"><i class="bi bi-search"></i></span><strong>No matching accounts</strong><p>Adjust the search or account type filter.</p><button class="button button-quiet" type="button" (click)="query.set(''); typeFilter.set('ALL')">Clear filters</button></div> }
+    @else { <div class="table-wrap"><table class="data-table"><thead><tr><th>Account</th><th>Client</th><th>Type</th><th>Balance</th><th>Opened</th></tr></thead><tbody>@for (account of filtered(); track account.id) {<tr><td><strong class="account-id">{{ account.id }}</strong></td><td>@if (customerFor(account.customerId); as customer) {<div class="table-person"><span class="person-avatar">{{ customer.name.slice(0, 1).toUpperCase() }}</span><span>{{ customer.name }}<small>{{ customer.email }}</small></span></div>} @else {<span>Client #{{ account.customerId }}</span>}</td><td><span class="account-type"><i class="bi" [class.bi-wallet2]="account.type === 'CURRENT-ACCOUNT'" [class.bi-safe2]="account.type !== 'CURRENT-ACCOUNT'"></i>{{ account.type === 'CURRENT-ACCOUNT' ? 'Current account' : account.type === 'SAVING-ACCOUNT' ? 'Savings account' : account.type }}</span></td><td class="number-cell">{{ account.balance | number: '1.2-2' }}</td><td>{{ account.createdat | date: 'mediumDate' }}</td></tr>}</tbody></table></div> }
+  </section>
+  @if (dialogOpen()) { <div class="modal-backdrop-custom" (click)="closeCreate()"><section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="account-dialog-title" (click)="$event.stopPropagation()"><div class="dialog-heading"><div><span class="eyebrow">NEW ACCOUNT</span><h2 id="account-dialog-title">Open an account</h2><p>Link this account to an existing client record.</p></div><button class="dialog-close" type="button" aria-label="Close" (click)="closeCreate()"><i class="bi bi-x-lg"></i></button></div><form (ngSubmit)="saveAccount()"><div class="form-grid"><label class="form-field full">Client<select name="customerId" required [(ngModel)]="draft.customerId"><option value="">Choose a client</option>@for (customer of customers(); track customer.id) {<option [value]="customer.id">{{ customer.name }} · #{{ customer.id }}</option>}</select></label><label class="form-field">Account type<select name="type" required [(ngModel)]="draft.type"><option value="CURRENT-ACCOUNT">Current account</option><option value="SAVING-ACCOUNT">Savings account</option></select></label><label class="form-field">Opening balance<input name="balance" type="number" required min="0" step="0.01" [(ngModel)]="draft.balance"><small class="form-hint">Amount in the account service's configured currency.</small></label></div>@if (error() && dialogOpen()) {<p class="form-error" role="alert">{{ error() }}</p>}<div class="dialog-actions"><button type="button" class="button button-quiet" [disabled]="saving()" (click)="closeCreate()">Cancel</button><button type="submit" class="button button-primary" [disabled]="saving() || !draft.customerId">{{ saving() ? 'Opening…' : 'Open account' }}</button></div></form></section></div> }
+</main>

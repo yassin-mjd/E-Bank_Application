@@ -1,57 +1,14 @@
-<main class="container py-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
-    <div>
-      <h1 class="h3 mb-1">Credits</h1>
-      <p class="text-muted mb-0">Credit applications from the credit service.</p>
-    </div>
-  </div>
-
-  @if (loadingService.isLoading()) {
-    <div class="d-flex align-items-center gap-2 text-muted mb-3" role="status">
-      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-      <span>Loading credits…</span>
-    </div>
-  }
-
-  @if (creditState$ | async; as state) {
-    @if (state.status === 'error') {
-      <div class="alert alert-danger" role="alert">{{ state.message }}</div>
-    } @else if (state.credits.length === 0) {
-      <div class="alert alert-info" role="status">No credit applications found.</div>
-    } @else {
-      <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-          <thead>
-            <tr>
-              <th scope="col">Credit</th>
-              <th scope="col">Customer</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Rate</th>
-              <th scope="col">Duration</th>
-              <th scope="col">Status</th>
-              <th scope="col">Created</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (credit of state.credits; track credit.id) {
-              <tr>
-                <td>#{{ credit.id }}</td>
-                <td>
-                  <div>{{ credit.customer?.name ?? ('Customer ' + credit.customerId) }}</div>
-                  @if (credit.customer?.email) {
-                    <small class="text-muted">{{ credit.customer?.email }}</small>
-                  }
-                </td>
-                <td>{{ credit.amount | currency }}</td>
-                <td>{{ credit.interestRate | number: '1.2-2' }}%</td>
-                <td>{{ credit.durationMonths }} months</td>
-                <td><span class="badge text-bg-secondary">{{ credit.status }}</span></td>
-                <td>{{ credit.createdAt | date: 'mediumDate' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  }
+<main class="workspace-page credits-page">
+  <section class="page-title-row"><div><span class="eyebrow">LENDING OPERATIONS</span><h1>Credit applications</h1><p>Review requests, record decisions, and open new credit applications.</p></div><div class="page-actions"><button class="button button-primary" type="button" [disabled]="!customers().length" (click)="openCreate()"><i class="bi bi-plus-lg"></i> New application</button></div></section>
+  @if (notice()) { <div class="notice notice-success" role="status"><i class="bi bi-check-circle"></i><span>{{ notice() }}</span><button class="dialog-close" type="button" aria-label="Dismiss" (click)="notice.set('')"><i class="bi bi-x"></i></button></div> }
+  @if (error() && !dialogOpen()) { <div class="notice notice-error" role="alert"><i class="bi bi-exclamation-circle"></i><span>{{ error() }}</span><button class="button button-quiet" type="button" (click)="load()">Retry</button></div> }
+  <section class="credit-metrics"><article class="credit-metric"><span class="metric-icon icon-lilac"><i class="bi bi-file-earmark-text"></i></span><div><small>Applications</small><strong>{{ credits().length }}</strong></div></article><article class="credit-metric"><span class="metric-icon icon-amber"><i class="bi bi-hourglass-split"></i></span><div><small>Awaiting review</small><strong>{{ pendingCount() }}</strong></div></article><article class="credit-metric"><span class="metric-icon icon-green"><i class="bi bi-check2-circle"></i></span><div><small>Approved amount</small><strong>{{ approvedAmount() | number: '1.2-2' }}</strong></div></article></section>
+  <section class="surface-card credit-list-card"><div class="section-heading"><div><h2>Applications</h2><p>Credit records and status from Credit-Service.</p></div><span class="record-count">{{ filtered().length }} RECORDS</span></div><div class="toolbar"><label class="search-box"><i class="bi bi-search"></i><input aria-label="Search credit applications" placeholder="Search client, application ID or amount" [ngModel]="query()" (ngModelChange)="query.set($event)"></label><select class="filter-select" aria-label="Filter credit status" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)"><option value="ALL">All statuses</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select></div>
+    @if (loading()) { <div class="loading-card"><span class="spinner-border spinner-border-sm"></span> Loading applications…</div> }
+    @else if (!credits().length) { <div class="empty-state"><span class="empty-icon"><i class="bi bi-file-earmark-text"></i></span><strong>No applications yet</strong><p>Create the first application for a client in the directory.</p><button class="button button-primary" type="button" [disabled]="!customers().length" (click)="openCreate()">New application</button>@if (!customers().length) { <small class="empty-hint">Add a client before opening a credit application.</small> }</div> }
+    @else if (!filtered().length) { <div class="empty-state"><span class="empty-icon"><i class="bi bi-search"></i></span><strong>No matching applications</strong><p>Adjust the search or status filter.</p><button class="button button-quiet" type="button" (click)="query.set(''); statusFilter.set('ALL')">Clear filters</button></div> }
+    @else { <div class="table-wrap"><table class="data-table"><thead><tr><th>Application</th><th>Client</th><th>Requested</th><th>Rate</th><th>Term</th><th>Status</th><th class="text-end">Decision</th></tr></thead><tbody>@for (credit of filtered(); track credit.id) {<tr><td><strong>#{{ credit.id }}</strong><small class="table-subtext">Submitted {{ credit.createdAt | date: 'mediumDate' }}</small></td><td>@if ((credit.customer ?? customerFor(credit.customerId)); as customer) {<div class="table-person"><span class="person-avatar">{{ customer.name.slice(0, 1).toUpperCase() }}</span><span>{{ customer.name }}<small>{{ customer.email }}</small></span></div>} @else {<span>Client #{{ credit.customerId }}</span>}</td><td class="number-cell">{{ credit.amount | number: '1.2-2' }}</td><td>{{ credit.interestRate | number: '1.2-2' }}%</td><td>{{ credit.durationMonths }} months</td><td><span [class]="'status-pill status-' + credit.status.toLowerCase()">{{ formattedStatus(credit.status) }}</span></td><td><div class="table-actions">@if (credit.status === 'PENDING') {<button type="button" class="decision-button approve" [disabled]="processingId() === credit.id" (click)="askDecision(credit, 'APPROVED')">Approve</button><button type="button" class="decision-button reject" [disabled]="processingId() === credit.id" (click)="askDecision(credit, 'REJECTED')">Reject</button>} @else {<span class="decision-complete">Decision recorded</span>}</div></td></tr>}</tbody></table></div> }
+  </section>
+  @if (dialogOpen()) { <div class="modal-backdrop-custom" (click)="closeCreate()"><section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="credit-dialog-title" (click)="$event.stopPropagation()"><div class="dialog-heading"><div><span class="eyebrow">NEW APPLICATION</span><h2 id="credit-dialog-title">Create a credit request</h2><p>New requests are submitted with pending status.</p></div><button class="dialog-close" type="button" aria-label="Close" (click)="closeCreate()"><i class="bi bi-x-lg"></i></button></div><form (ngSubmit)="saveCredit()"><div class="form-grid"><label class="form-field full">Client<select name="customerId" required [(ngModel)]="draft.customerId"><option value="">Choose a client</option>@for (customer of customers(); track customer.id) {<option [value]="customer.id">{{ customer.name }} · {{ customer.email }}</option>}</select></label><label class="form-field">Requested amount<input name="amount" type="number" required min="0.01" step="0.01" [(ngModel)]="draft.amount"></label><label class="form-field">Interest rate (%)<input name="interestRate" type="number" required min="0" step="0.01" [(ngModel)]="draft.interestRate"></label><label class="form-field full">Duration<input name="durationMonths" type="number" required min="1" step="1" [(ngModel)]="draft.durationMonths"><small class="form-hint">Duration in months</small></label></div>@if (error() && dialogOpen()) {<p class="form-error" role="alert">{{ error() }}</p>}<div class="dialog-actions"><button type="button" class="button button-quiet" [disabled]="saving()" (click)="closeCreate()">Cancel</button><button type="submit" class="button button-primary" [disabled]="saving() || !draft.customerId || draft.amount === '' || draft.interestRate === '' || !draft.durationMonths">{{ saving() ? 'Submitting…' : 'Submit application' }}</button></div></form></section></div> }
+  @if (decisionTarget(); as target) { <div class="modal-backdrop-custom" (click)="cancelDecision()"><section class="dialog-card decision-dialog" role="dialog" aria-modal="true" aria-labelledby="decision-title" (click)="$event.stopPropagation()"><div class="dialog-heading"><div><span class="eyebrow">REVIEW DECISION</span><h2 id="decision-title">{{ decisionStatus() === 'APPROVED' ? 'Approve application?' : 'Reject application?' }}</h2><p>Application #{{ target.id }} · {{ target.amount | number: '1.2-2' }} for client #{{ target.customerId }}</p></div><button class="dialog-close" type="button" aria-label="Close" (click)="cancelDecision()"><i class="bi bi-x-lg"></i></button></div><p class="decision-copy">This decision will be saved to Credit-Service and update the application status.</p><div class="dialog-actions"><button type="button" class="button button-quiet" [disabled]="processingId() !== null" (click)="cancelDecision()">Cancel</button><button type="button" class="button" [class.button-primary]="decisionStatus() === 'APPROVED'" [class.decision-danger-primary]="decisionStatus() === 'REJECTED'" [disabled]="processingId() !== null" (click)="confirmDecision()">{{ processingId() !== null ? 'Saving…' : decisionStatus() === 'APPROVED' ? 'Confirm approval' : 'Confirm rejection' }}</button></div></section></div> }
 </main>

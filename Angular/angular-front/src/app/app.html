@@ -1,39 +1,23 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="#">Navbar</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/bot">Bot</a>
-        </li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Dropdown
-          </a>
-          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-            <li><a class="dropdown-item" routerLink="/accounts">Accounts</a></li>
-            <li><a class="dropdown-item" href="#">Another action</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">Something else here</a></li>
-          </ul>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
-        </li>
-      </ul>
-      <form class="d-flex">
-        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-success" type="submit">Search</button>
-      </form>
+<div class="app-frame">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" routerLink="/dashboard"><span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><span>noria<small>FINANCIAL WORKSPACE</small></span></a>
+    <div class="nav-section-label">WORKSPACE</div>
+    <nav class="side-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" aria-label="Overview" [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+      <a routerLink="/customers" routerLinkActive="active" aria-label="Clients"><i class="bi bi-people"></i><span>Clients</span></a>
+      <a routerLink="/accounts" routerLinkActive="active" aria-label="Accounts"><i class="bi bi-wallet2"></i><span>Accounts</span></a>
+      <a routerLink="/credits" routerLinkActive="active" aria-label="Credit applications"><i class="bi bi-file-earmark-text"></i><span>Credit applications</span></a>
+    </nav>
+    <div class="nav-section-label nav-tools-label">TOOLS</div>
+    <nav class="side-nav"><a routerLink="/bot" routerLinkActive="active" aria-label="Assistant"><i class="bi bi-stars"></i><span>Assistant</span><span class="nav-new">AI</span></a></nav>
+    <div class="sidebar-bottom">
+      <div class="help-card"><span><i class="bi bi-shield-check"></i></span><strong>Secure workspace</strong><small>Protected access is managed by your organization.</small></div>
+      <div class="sidebar-user"><span class="user-avatar">{{ username().slice(0, 1).toUpperCase() }}</span><span class="user-copy"><strong>{{ username() }}</strong><small>Bank operator</small></span><button type="button" class="user-logout" aria-label="Sign out" (click)="logout()"><i class="bi bi-box-arrow-right"></i></button></div>
     </div>
+  </aside>
+  <div class="main-column">
+    <header class="topbar"><div class="topbar-context"><span class="topbar-breadcrumb">E-BANK</span><i class="bi bi-chevron-right"></i><span>{{ currentSection() }}</span></div><div class="topbar-right"><span class="environment-chip"><i></i> Services workspace</span><span class="topbar-divider"></span><span class="topbar-date">{{ todayLabel }}</span><span class="user-avatar user-avatar-small">{{ username().slice(0, 1).toUpperCase() }}</span></div></header>
+    <router-outlet></router-outlet>
+    <footer class="app-footer"><span>© {{ year }} Noria Financial</span><span>Client and credit records are loaded from your banking services.</span></footer>
   </div>
-</nav>
-<router-outlet>
-
-</router-outlet>
+</div>
